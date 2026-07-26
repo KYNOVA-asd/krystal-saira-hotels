@@ -1,0 +1,115 @@
+@using SAIRA.Services
+@using SAIRA.Data.Entities
+@using Microsoft.AspNetCore.Components.Forms
+
+@page "/usuarios"
+@inject UserService UserService
+
+<h3 class="text-2xl font-semibold mb-4">Usuarios</h3>
+
+<!-- Formulario de crear/editar -->
+<EditForm Model="usuarioForm" OnValidSubmit="GuardarUsuario">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <input type="hidden" @bind="usuarioForm.Id" />
+    <div class="mb-2">
+        <label>Nombre:</label>
+        <InputText class="border rounded w-full px-2 py-1" @bind-Value="usuarioForm.Nombre" />
+    </div>
+    <div class="mb-2">
+        <label>Correo:</label>
+        <InputText class="border rounded w-full px-2 py-1" @bind-Value="usuarioForm.Correo" />
+    </div>
+    <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">@((usuarioForm.Id == 0) ? "Agregar" : "Actualizar")</button>
+    @if (usuarioForm.Id != 0)
+    {
+        <button type="button" class="ml-2 bg-gray-500 text-white px-4 py-2 rounded" @onclick="CancelarEdicion">Cancelar</button>
+    }
+</EditForm>
+
+<hr class="my-4" />
+
+<!-- Tabla -->
+@if (usuarios is null)
+{
+    <p>Cargando...</p>
+}
+else if (!usuarios.Any())
+{
+    <p>No hay usuarios registrados.</p>
+}
+else
+{
+    <table class="table-auto w-full border border-gray-300">
+        <thead class="bg-gray-100">
+            <tr>
+                <th class="border px-4 py-2">ID</th>
+                <th class="border px-4 py-2">Nombre</th>
+                <th class="border px-4 py-2">Correo</th>
+                <th class="border px-4 py-2">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in usuarios)
+            {
+                <tr>
+                    <td class="border px-4 py-2">@u.Id</td>
+                    <td class="border px-4 py-2">@u.Nombre</td>
+                    <td class="border px-4 py-2">@u.Correo</td>
+                    <td class="border px-4 py-2">
+                        <button class="bg-yellow-400 px-2 py-1 rounded mr-1" @onclick="() => EditarUsuario(u)">Editar</button>
+                        <button class="bg-red-600 text-white px-2 py-1 rounded" @onclick="() => EliminarUsuario(u.Id)">Eliminar</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<Usuario>? usuarios;
+    private Usuario usuarioForm = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarUsuarios();
+    }
+
+    private async Task CargarUsuarios()
+    {
+        usuarios = await UserService.ObtenerUsuariosAsync();
+    }
+
+    private async Task GuardarUsuario()
+    {
+        if (usuarioForm.Id == 0)
+            await UserService.CrearUsuarioAsync(usuarioForm);
+        else
+            await UserService.ActualizarUsuarioAsync(usuarioForm);
+
+        usuarioForm = new Usuario();
+        await CargarUsuarios();
+    }
+
+    private void EditarUsuario(Usuario u)
+    {
+        usuarioForm = new Usuario
+        {
+            Id = u.Id,
+            Nombre = u.Nombre,
+            Correo = u.Correo
+        };
+    }
+
+    private void CancelarEdicion()
+    {
+        usuarioForm = new Usuario();
+    }
+
+    private async Task EliminarUsuario(int id)
+    {
+        await UserService.EliminarUsuarioAsync(id);
+        await CargarUsuarios();
+    }
+}

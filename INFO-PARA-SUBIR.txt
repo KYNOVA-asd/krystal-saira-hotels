@@ -1,0 +1,4 @@
+Repo sugerido: krystal-saira-hotels
+Git pendiente: https://github.com/KYNOVA-asd/krystal-saira-hotels
+Tipo: Solo desarrollo
+Nota: Subir como demo pública sin tickets ni datos reales.
